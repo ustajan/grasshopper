@@ -1,7 +1,7 @@
 # conda-forge deployment: status report
 
-**Date:** 2026-10-23, updated 2026-12-07
-**Overall state:** **published on conda-forge.** staged-recipes #35332 was approved (by wolfv) and merged on 2026-12-07; `conda-forge/grasshopper-feedstock` exists and `grasshopper` 11.4.3 (linux-64, osx-64) plus `grasshopper-gui` 11.4.3 (noarch) are on the channel. Remaining: enable `osx_arm64` and `linux_aarch64` in the feedstock.
+**Date:** 2026-10-23, updated 2026-12-08
+**Overall state:** **published on conda-forge, all platforms.** staged-recipes #35332 was approved (by wolfv) and merged on 2026-12-07; `conda-forge/grasshopper-feedstock` builds `grasshopper` 11.4.3 for linux-64, linux-aarch64, osx-64 and osx-arm64, plus `grasshopper-gui` 11.4.3 (noarch). Nothing is outstanding.
 Companion page with the full plan and background: [Conda-Forge-Packaging](Conda-Forge-Packaging.md).
 
 ## Summary
@@ -53,6 +53,8 @@ re-pings and a post in the conda-forge Zulip `review-requests` channel.
 | GitHub Actions on PR #25: ubuntu-latest, ubuntu-24.04-arm, macos-14, macos-15-intel | all green (run 39908163846) |
 | conda-forge CI on staged-recipes #35332: linter, linux_64 (both packages), osx_64; win skipped by design | all green |
 | Install from the live conda-forge channel (osx-64 build under Rosetta on an Apple-silicon Mac, 2026-12-07): `grasshopper --version`, `grasshopper-gui --version`, 2000-event `beta_lite.gdml` run with VRML on, 81 output rows, no validation errors, two `.wrl` files written | pass |
+| Feedstock PR #1 CI (linux_64, linux_aarch64, osx_64, osx_arm64 native, linter) | all green |
+| Install of the native osx-arm64 build from the live channel on an Apple-silicon Mac (2026-12-08), same example run | pass: arm64 Mach-O binary, `grasshopper 11.4.3 (geant4-11-04-patch-03 [MT])`, `grasshopper-gui 11.4.3`, 2000-event beta_lite run exits 0 with 77 rows and two `.wrl` files, no validation errors. Note: the channel index took about 80 min after upload to list the osx-arm64 build, and a stale local sharded-repodata cache had to be cleared (`micromamba clean -i`) before the solver saw it |
 
 Two problems were found and fixed along the way:
 
@@ -90,15 +92,17 @@ History of the review wait:
    `micromamba create -n x -c conda-forge grasshopper grasshopper-gui`, run an example from
    `$CONDA_PREFIX/share/grasshopper/examples`, open the `.wrl` with `grasshopper-vtk-viewer`
    (after `micromamba install vtk`).
-3. **Open:** `linux_aarch64` and `osx_arm64` are not enabled (the feedstock only has `linux_64`, `osx_64`,
-   `win_64` variants). Add to the feedstock's `conda-forge.yml`:
+3. Done 2026-12-08: `linux_aarch64` and `osx_arm64` enabled via
+   [feedstock PR #1](https://github.com/conda-forge/grasshopper-feedstock/pull/1). Lesson: cross-compiling
+   `osx_arm64` on the Intel macOS agent fails the package test ("Bad CPU type in executable"); the working
+   `conda-forge.yml` mirrors geant4-feedstock:
    ```yaml
    build_platform:
-     osx_arm64: osx_64
      linux_aarch64: linux_64
+   provider:
+     osx_arm64: azure        # native arm64 macOS agents
+   test: native_and_emulated
    ```
-   then comment `@conda-forge-admin, please rerender` on the PR and merge when CI is green. Until then,
-   Apple-silicon users get the osx-64 build under Rosetta (works) or build from source.
 4. Update the status table in [Conda-Forge-Packaging](Conda-Forge-Packaging.md) and the README badge, if any.
 
 ## How to release the next version
