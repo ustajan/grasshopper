@@ -100,9 +100,9 @@ As of 2026-10-23. Phase A is merged into `master` and released as v11.4.3; the r
 | A10 | Tag `v11.4.3`, create GitHub Release, record tarball sha256 | Done: [release v11.4.3](https://github.com/ustajan/grasshopper/releases/tag/v11.4.3), sha256 `644dee6b0b9f65cc9b6fb19851d86ee267adbc92535b43dec34b39b4e9a6c34d` in the recipe |
 | B1 | `recipe.yaml` + `build_grasshopper.sh` written under `packaging/conda-forge/recipes/grasshopper/` (with a `packaging/conda-forge/README.md`); `sha256` is a placeholder until the tag exists | Done (unsubmitted) |
 | B2 | Local `rattler-build` of both outputs from the working tree (`path:` source) with the conda-forge pinning variant config; embedded package tests (`--version`, file checks, 500-event smoke run, GUI imports/`pip check`) pass; both `.conda` files installed into a fresh env from a local channel and an installed example run end to end with VRML output | Done (osx-arm64 only; conda-forge CI covers the rest) |
-| C1 | PR to `conda-forge/staged-recipes` | Submitted: [staged-recipes #35332](https://github.com/conda-forge/staged-recipes/pull/35332) (awaiting CI + volunteer review) |
-| C2 | Feedstock created, `linux_aarch64` confirmed, first packages on the channel | Todo |
-| C3 | End-to-end check from the conda-forge channel (install, run example, open `.wrl` with the VTK viewer) | Todo (done locally from the rattler-build output channel; repeat after publication) |
+| C1 | PR to `conda-forge/staged-recipes` | Done: [staged-recipes #35332](https://github.com/conda-forge/staged-recipes/pull/35332) approved and merged 2026-12-07 |
+| C2 | Feedstock created, `linux_aarch64` confirmed, first packages on the channel | Partly done 2026-12-07: [grasshopper-feedstock](https://github.com/conda-forge/grasshopper-feedstock) exists; `grasshopper` 11.4.3 on linux-64 and osx-64 and `grasshopper-gui` (noarch) are on the channel. `osx_arm64` and `linux_aarch64` are **not** enabled yet (feedstock has only `linux_64`, `osx_64`, `win_64` variants); needs a `conda-forge.yml` `build_platform` PR + rerender |
+| C3 | End-to-end check from the conda-forge channel (install, run example, open `.wrl` with the VTK viewer) | In progress 2026-12-07 (osx-64 build tested under Rosetta on an Apple-silicon Mac; see status report) |
 
 ---
 

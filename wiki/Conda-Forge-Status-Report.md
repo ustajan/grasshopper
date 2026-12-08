@@ -1,7 +1,7 @@
 # conda-forge deployment: status report
 
-**Date:** 2026-10-23, updated 2026-11-17
-**Overall state:** release published, recipe submitted to conda-forge, waiting for volunteer review.
+**Date:** 2026-10-23, updated 2026-12-07
+**Overall state:** **published on conda-forge.** staged-recipes #35332 was approved (by wolfv) and merged on 2026-12-07; `conda-forge/grasshopper-feedstock` exists and `grasshopper` 11.4.3 (linux-64, osx-64) plus `grasshopper-gui` 11.4.3 (noarch) are on the channel. Remaining: enable `osx_arm64` and `linux_aarch64` in the feedstock.
 Companion page with the full plan and background: [Conda-Forge-Packaging](Conda-Forge-Packaging.md).
 
 ## Summary
@@ -11,8 +11,8 @@ Homebrew and Debian/Ubuntu were ruled out because neither carries Geant4 (licens
 side, Debian ITP stalled since 2020), whereas conda-forge already ships Geant4 11.4.3 with GDML support
 and all datasets for Linux (x86_64, aarch64) and macOS (Intel, Apple silicon).
 
-Everything on the grasshopper side is done and verified. The remaining step, review and merge of the
-recipe by conda-forge volunteers, is outside our control and typically takes days to a few weeks.
+The recipe was reviewed and merged 45 days after submission (2026-10-23 to 2026-12-07), after three bot
+re-pings and a post in the conda-forge Zulip `review-requests` channel.
 
 ## What was delivered
 
@@ -52,6 +52,7 @@ recipe by conda-forge volunteers, is outside our control and typically takes day
 | Fresh env from the local build channel; installed example run with VRML output; GUI entry points | pass |
 | GitHub Actions on PR #25: ubuntu-latest, ubuntu-24.04-arm, macos-14, macos-15-intel | all green (run 39908163846) |
 | conda-forge CI on staged-recipes #35332: linter, linux_64 (both packages), osx_64; win skipped by design | all green |
+| Install from the live conda-forge channel (osx-64 build under Rosetta on an Apple-silicon Mac, 2026-12-07): `grasshopper --version`, `grasshopper-gui --version`, 2000-event `beta_lite.gdml` run with VRML on, 81 output rows, no validation errors, two `.wrl` files written | pass |
 
 Two problems were found and fixed along the way:
 
@@ -61,7 +62,15 @@ Two problems were found and fixed along the way:
   Geant4's dependency check; fixed in CI by passing `EXPAT_ROOT`, `ZLIB_ROOT`, `XercesC_ROOT` and
   `Freetype_ROOT` set to the conda prefix. The conda-forge build itself was unaffected.
 
-## conda-forge review status
+## conda-forge review status (resolved 2026-12-07)
+
+- **Merged.** Approved by `wolfv` and merged 2026-12-07 17:31 UTC. Feedstock created at 17:43, first
+  packages uploaded within the hour (`grasshopper-11.4.3-h1c8baf5_0` linux-64, `grasshopper-11.4.3-hbdd8ced_0`
+  osx-64, `grasshopper-gui-11.4.3` noarch).
+- `ustajan` was added to the feedstock maintainer team; the conda-forge **organization invitation is pending**
+  and must be accepted at https://github.com/conda-forge (or the email) to get push rights on the feedstock.
+
+History of the review wait:
 
 - PR #35332 is labeled `review-requested`; the conda-forge bot pinged the staged-recipes team and a
   comment mentions `conda-forge/help-c-cpp`.
@@ -74,15 +83,22 @@ Two problems were found and fixed along the way:
 - If there is still no response after about a week, repeat the bot comment `@conda-forge-admin, please ping team`
   and follow up in the Zulip topic.
 
-## What happens after the merge
+## After the merge
 
-1. conda-forge creates `conda-forge/grasshopper-feedstock` and adds `ustajan` as maintainer.
-2. Packages appear on the channel within about an hour. Verify on a Mac or Linux box:
+1. Done: `conda-forge/grasshopper-feedstock` created, `ustajan` listed as maintainer.
+2. Done: packages on the channel. Verify on a Mac or Linux box:
    `micromamba create -n x -c conda-forge grasshopper grasshopper-gui`, run an example from
    `$CONDA_PREFIX/share/grasshopper/examples`, open the `.wrl` with `grasshopper-vtk-viewer`
    (after `micromamba install vtk`).
-3. Check that `linux_aarch64` and `osx_arm64` are enabled in the feedstock's `conda-forge.yml`;
-   open a rerender PR if not.
+3. **Open:** `linux_aarch64` and `osx_arm64` are not enabled (the feedstock only has `linux_64`, `osx_64`,
+   `win_64` variants). Add to the feedstock's `conda-forge.yml`:
+   ```yaml
+   build_platform:
+     osx_arm64: osx_64
+     linux_aarch64: linux_64
+   ```
+   then comment `@conda-forge-admin, please rerender` on the PR and merge when CI is green. Until then,
+   Apple-silicon users get the osx-64 build under Rosetta (works) or build from source.
 4. Update the status table in [Conda-Forge-Packaging](Conda-Forge-Packaging.md) and the README badge, if any.
 
 ## How to release the next version
