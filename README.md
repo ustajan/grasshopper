@@ -29,12 +29,22 @@ conda activate grasshopper
 grasshopper --help
 ```
 
-`grasshopper-gui` is optional; add `vtk` to the install line for the 3D viewer. `micromamba`/`mamba` work the same way. The example GDML inputs are installed under `$CONDA_PREFIX/share/grasshopper/examples/` (also [on GitHub](https://github.com/ustajan/grasshopper/tree/master/examples)):
+`grasshopper-gui` is optional; see [`gui/README.md`](gui/README.md) for how to install and run the GUI. Add `vtk` to the install line for the 3D viewer. `micromamba`/`mamba` work the same way. The example GDML inputs are installed under `$CONDA_PREFIX/share/grasshopper/examples/` (also [on GitHub](https://github.com/ustajan/grasshopper/tree/master/examples)):
 
 ```bash
 cp -r $CONDA_PREFIX/share/grasshopper/examples/beta . && cd beta
 grasshopper beta_lite.gdml test
 ```
+
+To uninstall, remove the environment:
+
+```bash
+conda deactivate
+conda env remove -n grasshopper     # removes grasshopper, the GUI, Geant4 and its datasets (about 2 GB)
+conda clean --all                   # optional: also clear the downloaded package cache
+```
+
+If you installed into an existing environment instead, `conda remove grasshopper grasshopper-gui` removes only those two packages; Geant4 and its datasets stay unless you also remove `geant4`. The GUI settings file lives outside conda (`~/Library/Application Support/grasshopper/` on macOS, `~/.config/grasshopper/` on Linux) and can be deleted by hand.
 
 Homebrew and Debian/Ubuntu packages are not offered because neither distribution carries Geant4 (a licensing question on their side); conda-forge is the supported channel. The conda package is built without ROOT support (ASCII `.dat` output only); build from source if you need `.root` output.
 
