@@ -12,9 +12,27 @@ The GUI lets you define a simulation, generate the GDML input file, run Grasshop
 | matplotlib ≥ 3.5 | Analysis tab histograms | `pip install matplotlib` |
 | numpy ≥ 1.21 | Analysis tab histograms | `pip install numpy` |
 | platformdirs ≥ 3 | locating the per-user settings directory | `pip install platformdirs` |
-| vtk ≥ 9.0 *(optional)* | 3D WRL preview | `pip install vtk` |
+| vtk ≥ 9.0 *(optional)* | 3D WRL preview | conda: `conda install -c conda-forge vtk`; otherwise `pip install vtk` (see the note below) |
 
 The conda package pulls in everything except vtk, including Tk, so with conda there is nothing else to set up. `pip install .` pulls in matplotlib, numpy and platformdirs; tkinter must then come from your Python distribution (next section). In both cases vtk is optional and installed separately.
+
+### Installing vtk (optional)
+
+In a conda environment, install vtk from conda-forge rather than with pip, so that it comes with matching graphics libraries:
+
+```bash
+conda install -c conda-forge vtk
+```
+
+Outside conda, use `pip install vtk`. On Linux the pip package relies on the system's OpenGL libraries. If it fails with a message that `libOSMesa` is missing (seen on Ubuntu under Windows WSL), install it and try again:
+
+```bash
+sudo apt install libosmesa6-dev      # Debian / Ubuntu
+```
+
+Note: this WSL fix has not been fully tested. It made the vtk error go away on one Ubuntu/WSL setup, but the conda route and the 3D preview itself have not yet been checked there. Please [open an issue](https://github.com/ustajan/grasshopper/issues) if you run into problems.
+
+The GUI works without vtk; only the embedded 3D preview is unavailable, and **Open in viewer** still passes the `.wrl` file to an external program.
 
 ### Installing tkinter
 
